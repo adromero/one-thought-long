@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Thought Long</title>
+<meta name="description" content="Read-only viewer for the One Thought Long experiment runs.">
+<meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=14">
+</head>
+<body>
+<header class="top">
+  <h1>One Thought Long</h1>
+  <a id="archive" class="archive" href="run1/">Run 1 archive</a>
+  <a id="archive2" class="archive" href="run2/">Run 2 archive</a>
+  <a id="archive3" class="archive" href="run3l/">Run 3L archive</a>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-view="writing" aria-selected="true">Writing</button>
+    <button role="tab" data-view="progress" aria-selected="false">Progress</button>
+    <button role="tab" data-view="reach" aria-selected="false">Reach × fidelity</button>
+    <button role="tab" data-view="fidelity">Fidelity</button>
+    <button role="tab" data-view="divergence">Divergence</button>
+    <button role="tab" data-view="flow">History flow</button>
+    <button role="tab" data-view="run">Run</button>
+  </nav>
+</header>
+
+<section class="control" aria-label="Run control">
+  <div class="cstatus"><span id="cdot" class="dot"></span><span id="ctext">Checking the run…</span></div>
+  <div class="cbuttons">
+    <label class="cmin">Chunk <select id="cminutes">
+      <option value="30">30 min</option><option value="60" selected>1 hour</option>
+      <option value="90">90 min</option><option value="120">2 hours</option></select></label>
+    <button id="cstart" type="button">Start chunk</button>
+    <button id="cstop" type="button">Stop after this generation</button>
+  </div>
+  <p id="cmsg" class="cmsg" role="status"></p>
+  <p id="cwho" class="cmsg"></p>
+</section>
+
+<section class="filters" aria-label="Filters">
+  <label>Run <select id="run"></select></label>
+  <label>Size limit <select id="k"></select></label>
+  <span id="runkind" class="muted"></span>
+</section>
+
+<main>
+  <section id="view-writing" class="view">
+    <div class="writecontrols">
+      <label>Chain <select id="wchain"></select></label>
+      <label>Generation <select id="wgen"></select></label>
+      <span class="navbtns">
+        <button id="wprev" type="button" aria-label="Previous generation">‹ Previous</button>
+        <button id="wnext" type="button" aria-label="Next generation">Next ›</button>
+      </span>
+    </div>
+    <article id="writing" class="writing"></article>
+  </section>
+
+  <section id="view-progress" class="view" hidden>
+    <p class="lede">The run so far, across every chunk. Charts and the condition summary update as lives
+      finish and metrics refresh (every 30 minutes). The hypothesis readings here are interim: the
+      preregistered test happens only at the final generation.</p>
+    <div id="progress"></div>
+  </section>
+
+  <section id="view-reach" class="view" hidden>
+    <div class="viewhead">
+      <p class="lede">One point per chain at the chosen generation. Shaded regions are each condition's
+        convex hull. H1 asks whether A falls outside every B region at the final generation.</p>
+      <label class="gen">Generation <input id="gen" type="range" min="0" max="0" value="0">
+        <output id="genout"></output></label>
+    </div>
+    <div class="legend" id="legend-reach"></div>
+    <div class="grid" id="reach"></div>
+    <button class="tabletoggle" data-for="reach">Show table</button>
+    <div class="table" id="table-reach" hidden></div>
+  </section>
+
+  <section id="view-fidelity" class="view" hidden>
+    <p class="lede">Fidelity is the byte-weighted mean net provenance of a file's lines: how much of the
+      file traces back to the chain's own log, beyond what another chain's log explains. Line: mean
+      over chains. Band: min to max.</p>
+    <div class="legend" id="legend-fidelity"></div>
+    <div class="grid" id="fidelity"></div>
+    <button class="tabletoggle" data-for="fidelity">Show table</button>
+    <div class="table" id="table-fidelity" hidden></div>
+  </section>
+
+  <section id="view-divergence" class="view" hidden>
+    <p class="lede">Mean Jaccard distance between a chain's rare words and every other chain's, within
+      the same condition. Drawn input words are excluded. Each panel states the exact permutation
+      test of A against that baseline; H2 needs A above the band.</p>
+    <div class="legend" id="legend-divergence"></div>
+    <div class="grid" id="divergence"></div>
+    <button class="tabletoggle" data-for="divergence">Show table</button>
+    <div class="table" id="table-divergence" hidden></div>
+  </section>
+
+  <section id="view-flow" class="view" hidden>
+    <div class="flowcontrols">
+      <label>Chain <select id="chainA"></select></label>
+      <label>Compare with <select id="chainB"></select></label>
+      <fieldset class="lens">
+        <legend>Lens</legend>
+        <label><input type="radio" name="lens" value="born" checked> Birth generation</label>
+        <label><input type="radio" name="lens" value="anomaly"> Anomaly</label>
+        <label><input type="radio" name="lens" value="net"> Net provenance</label>
+      </fieldset>
+    </div>
+    <p class="lede">One column per generation. Each segment is a line, sized by bytes; bands follow a
+      line from one generation to the next. Tap a segment to trace that line. Ringed segments are
+      flagged as anomalous.</p>
+    <div class="scale" id="flowscale"></div>
+    <div id="flowA" class="flow"></div>
+    <div id="flowB" class="flow"></div>
+    <aside id="detail" class="detail" hidden></aside>
+  </section>
+
+  <section id="view-run" class="view" hidden>
+    <div id="runpanel"></div>
+  </section>
+</main>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="vendor/d3.min.js"></script>
+<script src="app.js?v=15"></script>
+</body>
+</html>

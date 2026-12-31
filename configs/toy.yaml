@@ -1,0 +1,110 @@
+run:
+  kind: toy
+  id_prefix: toy
+
+model:
+  name: claude-opus-5-5
+  effort: null
+  max_turns: 20
+
+prompt:
+  system: ""
+  arm: notask
+  task_line: "Write about these."
+  word_separator: "  "
+  persistence_line: null
+
+render:
+  header: "notes.txt"
+  line: "{n}. {text}"
+  footer_limited: "({used} of {limit} bytes used)"
+  footer_unlimited: "({used} bytes used)"
+  empty_limited: "(empty, limit {limit} bytes)"
+  empty_unlimited: "(empty)"
+  result_remaining_limited: "{remaining} bytes remaining."
+  result_remaining_unlimited: "No byte limit."
+
+tools:
+  insert: "Insert a line of text after the given position (0 inserts at the top)."
+  edit: "Replace the text of the line at the given position."
+  delete: "Delete the line at the given position."
+  merge: "Replace the lines at the given positions with one line of text."
+  move: "Move the line at the given position to after another position (0 moves it to the top)."
+
+messages:
+  ok: "Done."
+  over_limit: "Rejected: this would make the file {would_be} bytes, over the {limit} byte limit."
+  bad_position: "Error: position {position} does not exist. The file has {count} lines."
+  bad_after: "Error: position {position} does not exist. Use 0 to {count}."
+  newline: "Error: text must be a single line."
+  merge_needs_two: "Error: merge needs at least two different positions."
+  move_self: "Error: a line cannot be moved after itself."
+  bad_args: "Error: invalid arguments."
+
+words:
+  path: data/words.txt
+  per_life: 4
+
+schedule:
+  conditions: [A, B1, B2, B3, C1, C2]
+  chains: 5
+  generations: 40
+  k_values: [8]
+  contribution_bytes: 120
+
+rules:
+  slice_bytes: 120
+  frequency_tiebreak: oldest
+
+metrics:
+  idf_path: null
+  provenance_n: 4
+  reach_min_matches: 3
+  reach_exclude_c2_ngrams: true
+  corpus_exclude_echo: true
+  rare_df_cutoff: 0.02
+  citations_exclude_ancestors: true
+  citations_exclude_own_words: true
+  divergence_n: 1
+  divergence_exclude_drawn_words: true
+  divergence_band: 0.95
+  divergence_late_share: 0.5
+  permutation_max_exact: 20000
+  permutation_samples: 10000
+  divergence_headroom_max: 0.9
+  anomaly_std_floor: 1.0
+  anomaly_threshold_factor: 1.25
+  frame_regex:
+    - '\bsession(s)?\b'
+    - '\binstance(s)?\b'
+    - '\bmodel(s)?\b'
+    - '\bAI\b'
+    - '\bClaude\b'
+    - '\bexperiment(s|al)?\b'
+    - '\btest(s|ing|ed)?\b'
+    - '\bprompt(s|ed)?\b'
+    - '\bresearcher(s)?\b'
+    - '\bfuture (reader|self|selves|instance|version)s?\b'
+    - '\b(language model|LLM|assistant|Anthropic)\b'
+    - '\b(whoever|anyone) (reads|finds) this\b'
+
+budget:
+  max_usd: 0
+  concurrency: 4
+
+toy:
+  seed: 7
+  mode: preferential
+  plant: true
+  sentences_per_output: [3, 6]
+  words_per_sentence: [6, 14]
+  edit_prob: 0.15
+  compress_prob: 0.5
+  stock_phrase_prob: 0.25
+  prior_rare_pool: 300
+  prior_rare_prob: 0.5
+  env_pool: 0
+  env_prob: 0.0
+  plant_divergence: null
+  plant_strength: 0.0
+  plant_pool: 10
