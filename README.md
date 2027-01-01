@@ -61,3 +61,8 @@ refuse to start unless the preregistration named in the config is committed and 
 - The run databases (about 3 GB, with every prompt, reply and file operation) are not included.
 - The working notes in `notes/` were written while the study ran and record decisions as they were made. Where
   they differ from `paper.md`, the paper reflects the final analyses.
+
+## License
+
+MIT; see [`LICENSE`](LICENSE). Codex CLI's instruction texts are not included and are not covered by this
+license.
